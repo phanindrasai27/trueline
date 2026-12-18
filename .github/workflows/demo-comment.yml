@@ -1,0 +1,36 @@
+name: demo comment
+
+# Temporary: proves the action's report reaches a pull request as a comment.
+on:
+  push:
+    branches: ["chore/proof-pr"]
+
+jobs:
+  comment:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pull-requests: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install .
+      - name: Build the demo and gate the corpus that moved
+        run: |
+          python demo/make_demo.py
+          verbatim --state .verbatim-demo init --folder demo/corpus-v1
+          verbatim --state .verbatim-demo gate --folder demo/corpus-v2 \
+            --fast --report verbatim-gate.md || true
+      - name: Post the verdict
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          number=$(gh pr list --head chore/proof-pr --json number --jq '.[0].number')
+          echo "commenting on PR $number"
+          gh pr comment "$number" --body-file verbatim-gate.md
+      - uses: actions/upload-artifact@v4
+        with:
+          name: verdict
+          path: verbatim-gate.md
