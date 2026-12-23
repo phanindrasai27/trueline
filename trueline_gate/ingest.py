@@ -118,7 +118,7 @@ def source_for(rel: Path, meta: dict) -> str:
 
 
 def doc_id(rel: PurePath) -> str:
-    return "d" + hashlib.sha1(rel.as_posix().encode("utf-8")).hexdigest()[:10]
+    return "d" + hashlib.sha1(PurePosixPath(rel).as_posix().encode("utf-8")).hexdigest()[:10]
 
 
 LEVEL_SOURCES = {
