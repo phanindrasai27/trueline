@@ -45,6 +45,13 @@ The fourth verb is `explain`. When a question breaks, the gate prints its id, an
 `trueline explain <id> --folder notes` takes that one apart. The ids are derived from your
 corpus, so the id to paste is the one the gate printed rather than one from this page.
 
+Every verb takes `--json` and then prints one object instead of the human table: the same
+numbers, keyed, with nothing else on stdout. An error (a folder with no readable documents,
+a baseline built with different `--exclude` patterns) still exits non-zero and still writes
+its message to stderr, so a script reads the object when the exit code is 0 and the message
+when it is not. `run`'s exit code is 0 whatever the verdict, with or without `--json`; `gate`
+is the verb that fails a build.
+
 ```bash
 pip install trueline-gate
 ```
