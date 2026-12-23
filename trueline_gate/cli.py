@@ -35,7 +35,7 @@ def cmd_init(a) -> int:
     b, qs = res["baseline"], res["questions"]
     if a.json:
         print(json.dumps({
-            "documents": b["docs"], "questions": b["questions"],
+            "documents": b["docs"], "questions": b["questions"], "k": b["k"],
             "dev": len(b["dev"]), "sealed": len(b["sealed"]),
             "split_digest": b["split_digest"], "digest": b["digest"],
             "arms": {arm: {"n": s["n"], "passed": s["passed"], "recall_at_k": s["recall@k"]}

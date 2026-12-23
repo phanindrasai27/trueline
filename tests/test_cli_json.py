@@ -38,6 +38,7 @@ class EveryVerbSpeaksJson(unittest.TestCase):
         self.assertEqual(result.returncode, 0, result.stderr)
         payload = json.loads(result.stdout)
         self.assertEqual(payload["documents"], len(NOTES))
+        self.assertEqual(payload["k"], 5)   # the same k run --json reports, so recall_at_k reads
         self.assertGreater(payload["questions"], 0)
         self.assertEqual(payload["dev"] + payload["sealed"], payload["questions"])
         self.assertIn("C", payload["arms"])
