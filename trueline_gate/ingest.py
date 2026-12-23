@@ -22,7 +22,7 @@ from collections import Counter
 from dataclasses import dataclass, asdict, field
 from datetime import date, datetime
 from fnmatch import fnmatchcase
-from pathlib import Path, PurePath
+from pathlib import Path, PurePath, PurePosixPath
 
 from .extract import SUFFIXES, extract
 
