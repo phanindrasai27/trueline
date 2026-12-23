@@ -33,6 +33,16 @@ def cmd_init(a) -> int:
     res = regress.init(a.folder, limit=a.questions, state=Path(a.state), force=a.force, full=a.full,
                        retriever=retriever, retriever_name=a.retriever or "bm25", exclude=a.exclude)
     b, qs = res["baseline"], res["questions"]
+    if a.json:
+        print(json.dumps({
+            "documents": b["docs"], "questions": b["questions"],
+            "dev": len(b["dev"]), "sealed": len(b["sealed"]),
+            "split_digest": b["split_digest"], "digest": b["digest"],
+            "arms": {arm: {"n": s["n"], "passed": s["passed"], "recall_at_k": s["recall@k"]}
+                     for arm, s in res["scored"].items()},
+            "unmatched_excludes": res["snap"]["summary"].get("unmatched_excludes", []),
+        }, indent=2))
+        return 0
     print(f"trueline init  {a.folder}")
     print(f"  {b['docs']} documents, {b['questions']} questions "
           f"({len(b['dev'])} dev, {len(b['sealed'])} sealed, split {b['split_digest']})")
@@ -51,6 +61,21 @@ def cmd_init(a) -> int:
 def cmd_run(a) -> int:
     r = regress.run(a.folder, state=Path(a.state), k=a.k, full=a.full, exclude=a.exclude)
     snap, base = r["snap"], r["baseline"]
+    if a.json:
+        print(json.dumps({
+            "documents": len(snap["docs"]), "dev": len(r["dev"]), "k": a.k,
+            "baseline": {"created": base["created"], "documents": base["docs"],
+                         "digest": base["digest"], "sealed": len(base["sealed"])},
+            "arms": {arm: ({"n": s["n"], "passed": s["passed"], "fails": s["n"] - s["passed"],
+                            "recall_at_k": s["recall@k"],
+                            "answer_in_top_k": s.get("answer_in_topk")} if s.get("n") else
+                           {"n": 0, "not_run": True})
+                     for arm, s in r["results"].items()},
+            "counting": r["results"]["C"]["counting"],
+            "verdict": r["verdict"], "prescription": r["prescription"],
+            "unmatched_excludes": snap["summary"].get("unmatched_excludes", []),
+        }, indent=2))
+        return 0
     print(f"trueline run  {a.folder}")
     print(f"  {len(snap['docs'])} documents, {len(r['dev'])} dev questions "
           f"(baseline from {base['created'][:16]}, {base['docs']} documents)")
@@ -286,6 +311,16 @@ def cmd_explain(a) -> int:
     corpus = regress.Corpus(snap["dir"])
     d = regress.diagnose(q, base, corpus, snap)
     was = base["per_question"].get(q["id"], {})
+    if a.json:
+        gold = q.get("sources") or ([q["gold"]] if q.get("gold") else [])
+        print(json.dumps({
+            "question": q["question"], "answer": q["answer"],
+            "gold": gold,
+            "baseline": {"pass": bool(was.get("pass")), "rank": was.get("rank")},
+            "now": d.get("now"),
+            "cause": d["mechanism"], "detail": d["detail"], "fix": d["fix"],
+        }, indent=2))
+        return 0
     print(f"trueline explain  {q['id']}")
     print(f"  question  {q['question']}")
     print(f"  answer    {q['answer'][:160]}")
@@ -331,6 +366,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--retriever", default=None,
                    help="module:factory returning an object with search(query, k); gate your "
                         "own retriever instead of the built-in BM25")
+    p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_init)
 
     p = sub.add_parser("run", help="the arms, the verdict, the prescription")
@@ -340,6 +376,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--k", type=int, default=regress.K)
     p.add_argument("--full", action="store_true",
                    help="also run the arms that need a local embedding model (slow, not offline)")
+    p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_run)
 
     p = sub.add_parser("gate", help="compare with the baseline, exit 1 on regression")
@@ -388,6 +425,7 @@ def main(argv: list[str] | None = None) -> int:
     p = sub.add_parser("explain", help="which mechanism made one question fail")
     p.add_argument("question_id")
     p.add_argument("--folder", required=True)
+    p.add_argument("--json", action="store_true")
     p.set_defaults(fn=cmd_explain)
 
     ap.add_argument("--version", action="version", version=f"trueline {__version__}")
