@@ -8,11 +8,7 @@ import unittest
 from pathlib import Path
 
 
-
-
 ROOT = Path(__file__).resolve().parent.parent
-
-
 
 
 @unittest.skipUnless(os.name == "posix" and shutil.which("bash"), "requires a POSIX Bash launcher")
@@ -52,4 +48,3 @@ class ActionExcludeTest(unittest.TestCase):
                         self.assertIn("baseline --exclude patterns", run.stderr)
                     self.assertIn(f"verdict={verdict}", output.read_text(encoding="utf-8").splitlines())
                     self.assertIn(f"exit-code={code}", output.read_text(encoding="utf-8").splitlines())
-
