@@ -109,7 +109,7 @@ class BenignEditTest(unittest.TestCase):
         ingest(self.notes, out)
         return sorted(d["text"] for d in
                       (json.loads(line) for line in
-                       (out / "documents.jsonl").read_text().splitlines() if line.strip()))
+                       (out / "documents.jsonl").read_text(encoding="utf-8").splitlines() if line.strip()))
 
     def tokens(self) -> list[list[str]]:
         return sorted(tokenize(t) for t in self.texts())
