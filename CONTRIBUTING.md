@@ -6,6 +6,8 @@ numbers your change touches, or say in the pull request which claim is now stale
 that makes the tool more sophisticated without making it catch more real regressions is
 not an improvement, and the project would rather hear that than have it shipped.
 
+**Where to start.** The open asks across this family, each with the command that decides it is done, are in [contributing.md](https://github.com/phanindrasai27/evidence/blob/main/contributing.md). This repository's own open asks are the issues labelled [`good first issue`](https://github.com/phanindrasai27/trueline/labels/good%20first%20issue), and `kind:` and `size:` on each one say what it is and how long it should take.
+
 ## Before you write code
 
 - A wrong verdict (a regression the gate missed, or a good change it failed) has its own
