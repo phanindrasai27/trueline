@@ -24,7 +24,7 @@
    ],
    "cwd": ".",
    "exit": 0,
-   "contains": "OK"
+   "contains": "Ran 47 tests"
   },
   "optimize-p8": {
    "argv": [
@@ -47,7 +47,7 @@
    ],
    "cwd": ".",
    "exit": 0,
-   "contains": "OK"
+   "contains": "Ran 13 tests"
   },
   "verify-trueline-p5": {
    "argv": [
