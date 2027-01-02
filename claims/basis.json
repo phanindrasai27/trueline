@@ -1,0 +1,47 @@
+{
+ "format": "basis/2",
+ "claims": [
+  {
+   "id": "precision-table-reproduces",
+   "subject": "the committed precision table, re-derived",
+   "claim": "the precision derivation's 13 tests pass, so the committed table re-derives",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "command": "trueline.verify-trueline-p4",
+   "basis": "trueline.verify-trueline-p4: python3 -m unittest tests.test_precision; exit 0",
+   "emitted_by": "trueline/claims/basis.json",
+   "coverage": {
+    "n": 13,
+    "of": 13,
+    "unit": "tests"
+   },
+   "cannot_see": [
+    "the committed JSON is the input, so this shows the derivation is stable, not that the run it came from was honest",
+    "a corpus that is not this one"
+   ],
+   "falsifier": "a re-derivation that prints a table different from the committed one"
+  },
+  {
+   "id": "cost-tests",
+   "subject": "the cost module",
+   "claim": "the cost module's 47 tests pass",
+   "verdict": "supported",
+   "kind": "measured",
+   "mode": "gate",
+   "command": "trueline.optimize-p4",
+   "basis": "trueline.optimize-p4: python3 -m unittest tests.test_cost; exit 0",
+   "emitted_by": "trueline/claims/basis.json",
+   "coverage": {
+    "n": 47,
+    "of": 47,
+    "unit": "tests"
+   },
+   "cannot_see": [
+    "the prices in a cost record are the vendor's as of that record, never re-fetched here",
+    "a run whose cost record omits a call"
+   ],
+   "falsifier": "tests/test_cost.py failing"
+  }
+ ]
+}
